@@ -80,12 +80,16 @@ def parse_time(s: str) -> Optional[datetime]:
     patterns = [
         "%Y-%m-%dT%H:%M:%SZ",
         "%Y-%m-%dT%H:%M:%S.%fZ",
-        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M:%S",  # PowerStore metrics: "2026-10-13 01:15:00+00:00"
         "%Y-%m-%d",
     ]
+
+    # 清理时区信息
+    s_cleaned = s.replace('+00:00', '').replace('Z', '').strip()
+
     for pat in patterns:
         try:
-            return datetime.strptime(s.replace('+00:00', 'Z').split('+')[0], pat)
+            return datetime.strptime(s_cleaned, pat)
         except (ValueError, AttributeError):
             continue
     return None
