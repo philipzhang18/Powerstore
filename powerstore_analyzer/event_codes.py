@@ -190,6 +190,12 @@ def get_registry_coverage() -> dict:
 
 
 if __name__ == '__main__':
+    import sys
+    # Windows GBK编码问题修复
+    if sys.platform == 'win32':
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
     # 测试样本中的Event Code
     print("PowerStore Event Code Registry Test")
     print("=" * 60)
