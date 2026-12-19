@@ -61,8 +61,29 @@ class AlertParser:
         """
         base_event_code = alert.get('base_event_code', 0)
 
+        # 尝试提取完整 event_code（management 侧 alert.json 含 'event_code' 字段，如 '0x01807A03'）
+        event_code = None
+        ec_raw = alert.get('event_code')
+        if ec_raw:
+            try:
+                event_code = int(str(ec_raw), 16) if isinstance(ec_raw, str) else int(ec_raw)
+            except (ValueError, TypeError):
+                event_code = None
+
         # 查询Event Code信息
-        event_info = lookup_event_code(base_event_code)
+        # 优先用完整 event_code 精确匹配；仅有 base_event_code 时回退族匹配
+        event_info = lookup_event_code(base_event_code, event_code)
+
+        # 若 management 侧直接提供权威字段（name / description_l10n / severity），优先采用（最准确）
+        if alert.get('name') and alert.get('description_l10n'):
+            event_info = dict(event_info)
+            event_info['alert_id'] = alert.get('name')
+            event_info['message'] = alert.get('description_l10n')
+            if alert.get('title_l10n'):
+                event_info['title'] = alert.get('title_l10n')
+            if alert.get('severity'):
+                event_info['severity'] = str(alert.get('severity')).upper()
+            event_info['_match_note'] = "Used authoritative fields from alert.json (management side)"
 
         # 解析时间戳
         raised_ts = self._parse_timestamp(alert.get('raised_timestamp'))
@@ -70,8 +91,8 @@ class AlertParser:
         generated_ts = self._parse_timestamp(alert.get('generated_timestamp'))
         ack_ts = self._parse_timestamp(alert.get('acknowledged_timestamp'))
 
-        # 判断告警状态
-        alert_state = alert.get('alert_state', 'UNKNOWN')
+        # 判断告警状态（internal 侧用 'alert_state'，management 侧用 'state'）
+        alert_state = alert.get('alert_state') or alert.get('state', 'UNKNOWN')
         is_acknowledged = alert.get('is_acknowledged', False)
 
         # 合并PowerStore原始字段和Event Code信息

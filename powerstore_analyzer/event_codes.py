@@ -96,33 +96,192 @@ EVENT_CODE_REGISTRY: Dict[int, dict] = {
         "kb": None,
         "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
     },
+
+    # ========== Support Connectivity 提醒族 (0x00D004) ==========
+    0x00D00401: {
+        "alert_id": "REMOTE_SUPPORT_ENABLE_REMINDER_NUDGE",
+        "severity": "INFO",
+        "message": "Support Connectivity is not enabled for the cluster.",
+        "system_impact": None,
+        "kb": None,
+        "resolution": "Navigate to Settings -> Support -> Support Connectivity to enable the connectivity status for the cluster. Enabling Support Connectivity allows for more rapid and effective Service Provider assistance.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x00D00402: {
+        "alert_id": "REMOTE_SUPPORT_ENABLE_REMINDER_CLEARED",
+        "severity": "INFO",
+        "message": "Reminder to enable Support Connectivity was cleared.",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+
+    # ========== 前端端口状态族 (0x003074) ==========
+    0x00307401: {
+        "alert_id": "XMS_FEPORT_PORT_STATE_UP",
+        "severity": "INFO",
+        "message": "Port state has changed from %(old_value) to %(port_state).",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x00307402: {
+        "alert_id": "XMS_FEPORT_PORT_LINK_DOWN_NOT_IN_USE",
+        "severity": "INFO",
+        "message": "Port link is down but not in use.",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x00307403: {
+        "alert_id": "XMS_FEPORT_PORT_LINK_UNKNOWN",
+        "severity": "INFO",
+        "message": "Port link status is unknown.",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x00307404: {
+        "alert_id": "XMS_FEPORT_PORT_STATE_DOWN_IN_USE",
+        "severity": "MAJOR",
+        "message": "Port link is down.",
+        "system_impact": "Data availability and performance may be degraded.",
+        "kb": "000129881",
+        "resolution": "Check cabling, your SFP connectors, and connectivity to the port. Check for other hardware-related alerts and take appropriate action. If the issue persists, contact your service provider.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x00307405: {
+        "alert_id": "XMS_FEPORT_PORT_SPEED_MISMATCH",
+        "severity": "MINOR",
+        "message": "Port link speed in each node of the appliance do not match.",
+        "system_impact": "Performance may be degraded.",
+        "kb": "000129881",
+        "resolution": "Install identical components on each node of the appliance to ensure that port link speeds match. It is recommended that you always install components in pairs.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+
+    # ========== 管理端口冗余/布线族 (0x018068) ==========
+    0x01806801: {
+        "alert_id": "ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_OK",
+        "severity": "INFO",
+        "message": "Management ports are properly connected to different management switches.",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01806802: {
+        "alert_id": "ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_SAME_TOR_SWITCHES_FOR_PORTS",
+        "severity": "MINOR",
+        "message": "Management ports are connected to the same management switch %(physical_switch_id).",
+        "system_impact": "Management availability may be impacted in case of a management switch failure.",
+        "kb": None,
+        "resolution": "For high availability, connect the management ports to two management switches. Cable both nodes to the same management switch only if two switches are not available.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+
+    # ========== 网络 ICMP/MTU 连通性族 (0x018078) ==========
+    0x01807801: {
+        "alert_id": "ONV_ICC_NETWORK_PING_STATUS_OK",
+        "severity": "INFO",
+        "message": "Network ICMP connectivity and MTU sizes are consistent.",
+        "system_impact": None,
+        "kb": None,
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807802: {
+        "alert_id": "ONV_ICC_NETWORK_PING_STATUS_UNREACHABLE",
+        "severity": "MAJOR",
+        "message": "Network ICMP connectivity issues with %(count) addresses.",
+        "system_impact": "Network connectivity may be limited.",
+        "kb": "000182008",
+        "resolution": "Check cabling and VLAN configuration within the nodes and switches. For more detailed diagnostics check events for particular network addresses using timestamp filtering.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807803: {
+        "alert_id": "ONV_ICC_NETWORK_MTU_ISSUES_MISMATCH_DETECTED",
+        "severity": "MAJOR",
+        "message": "Network MTU size issues with %(count) addresses.",
+        "system_impact": "Network connectivity may be limited.",
+        "kb": "000182008",
+        "resolution": "Check the port MTU sizes of switches and ensure that they correspond to the network MTU %(required_mtu). For more detailed diagnostics check events for particular network addresses using timestamp filtering.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807804: {
+        "alert_id": "ONV_ICC_NETWORK_PING_MTU_ISSUES",
+        "severity": "MAJOR",
+        "message": "Network ICMP connectivity and MTU size issues with %(count) addresses.",
+        "system_impact": "Network connectivity may be limited.",
+        "kb": None,
+        "resolution": "Check cabling, VLAN and MTU configuration within cluster nodes and switches. Check the port MTU sizes of switches and ensure that they correspond to the network MTU %(required_mtu).",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807805: {
+        "alert_id": "ONV_ICC_INTRACLUSTER_PING_UNREACHABLE",
+        "severity": "MAJOR",
+        "message": "Intra-cluster data network addresses are not reachable via ICMP from %(count) addresses.",
+        "system_impact": "Software upgrade on NAS-enabled appliances may fail.",
+        "kb": None,
+        "resolution": "Check cabling and VLAN configuration within the nodes and switches. For more detailed diagnostics, check PowerStore events for specific network addresses.",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807806: {
+        "alert_id": "ONV_ICC_NETWORK_MTU_CONSISTENCY_ISSUES",
+        "severity": "MAJOR",
+        "message": "Network MTU sizes are not consistent for %(count) addresses.",
+        "system_impact": "Network connectivity and performance may be impacted.",
+        "kb": None,
+        "resolution": "Check the port MTU sizes of switches and ensure that they correspond to the network MTU %(required_mtu).",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
+    0x01807807: {
+        "alert_id": "ONV_ICC_INTRACLUSTER_PING_MTU_ISSUES",
+        "severity": "MAJOR",
+        "message": "Intra-cluster data network addresses are not reachable via ICMP and network MTU sizes are not consistent for %(count) addresses.",
+        "system_impact": "Network connectivity and performance may be impacted.",
+        "kb": None,
+        "resolution": "Check cabling, VLAN and MTU configuration within cluster nodes and switches. Ensure that the switch port MTU sizes correspond to the network MTU %(required_mtu).",
+        "source": "Dell PowerStore Events and Alerts Reference Guide Rev A08",
+    },
 }
 
 
-def lookup_event_code(base_event_code: int) -> dict:
+def lookup_event_code(base_event_code: int, event_code: Optional[int] = None) -> dict:
     """
     查询Event Code信息
 
     PowerStore的base_event_code是32位整数，可能包含变体信息在低字节。
     匹配策略：
-    1. 先精确匹配
-    2. 族匹配（忽略低字节），优先返回高严重度事件（MAJOR > MINOR > INFO）
+    1. 若提供完整 event_code（含低字节变体）且精确命中，直接返回（最准确）
+    2. base_event_code 精确匹配
+    3. 族匹配（忽略低字节），优先返回高严重度事件（MAJOR > MINOR > INFO）
+       ⚠️ 族匹配无法区分同族内子事件，可能选到非实际发生的子事件；
+       结果中 _match_note 会标注 "family match" 以识别不确定性。
 
     Args:
         base_event_code: 整数Event Code (如 25197056)
+        event_code: 可选，完整Event Code（含低字节变体，如 0x01807A03）。
+                    优先于base_event_code做精确匹配，能区分同族内子事件。
 
     Returns:
         事件信息字典，包含alert_id/severity/message等字段
         如果未找到返回 UNKNOWN 占位符
 
     Examples:
-        >>> lookup_event_code(25197056)  # 0x01807A00
+        >>> lookup_event_code(25197056)  # 0x01807A00, 族匹配
         {'alert_id': 'ONV_BOND_STATE_FAILED', 'severity': 'MAJOR', ...}
 
-        >>> lookup_event_code(0x01807A03)  # 精确匹配
+        >>> lookup_event_code(25197056, 0x01807A03)  # 完整event_code精确匹配
         {'alert_id': 'ONV_BOND_STATE_FAILED', 'severity': 'MAJOR', ...}
     """
-    # 1. 精确匹配
+    # 0. 完整 event_code 精确匹配（最准确，能区分同族子事件）
+    if event_code is not None:
+        if event_code in EVENT_CODE_REGISTRY:
+            result = EVENT_CODE_REGISTRY[event_code].copy()
+            result['_match_note'] = f"Exact match via event_code 0x{event_code:08X}"
+            return result
+        # event_code 提供但未命中：回退 base_event_code 逻辑（base_event_code 可能仍能族匹配）
+
+    # 1. base_event_code 精确匹配
     if base_event_code in EVENT_CODE_REGISTRY:
         return EVENT_CODE_REGISTRY[base_event_code].copy()
 

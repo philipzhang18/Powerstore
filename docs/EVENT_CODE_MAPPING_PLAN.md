@@ -28,12 +28,12 @@ hex_code = hex(base_event_code)  # '0x1807a00'
 | `0x01807B` | 0x01807B01-0x01807B06 | FSN状态 | 6 |
 | 其他 | 待补充 | 待补充 | ? |
 
-**关键发现**: 样本中的6条ACTIVE告警Event Code：
-- `25197056` (`0x01807A00`) → 映射到族 `0x01807A` → 匹配 `0x01807A03`
-- `13632512` (`0x00D00000`) → 未知族，需要补充文档
-- `3175424` (`0x00307000`) → 未知族，需要补充文档
-- `25192448` (`0x01806000`) → 未知族，需要补充文档
-- `25196544` (`0x01807000`) → 未知族，需要补充文档
+**关键发现**: 样本中的6条ACTIVE告警Event Code（✅ 全部已映射 2026-12-19）：
+- `25197056` (`0x01807A00`) → 族 `0x01807A` → `0x01807A03` = ONV_BOND_STATE_FAILED (**MAJOR**)
+- `13632512` (`0x00D00400`) → `0x00D00401` = REMOTE_SUPPORT_ENABLE_REMINDER_NUDGE (**INFO**)
+- `3175424` (`0x00307400`) → `0x00307404` = XMS_FEPORT_PORT_STATE_DOWN_IN_USE (**MAJOR**, 管理端口link down)
+- `25192448` (`0x01806800`) → `0x01806802` = ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_SAME_TOR_SWITCHES_FOR_PORTS (**MINOR**)
+- `25196544` (`0x01807800`) → `0x01807802` = ONV_ICC_NETWORK_PING_STATUS_UNREACHABLE (**MAJOR**)
 
 ---
 
@@ -180,12 +180,12 @@ def parse_alert(alert_data: dict) -> dict:
 **目标**: 支持样本中的6条ACTIVE告警
 
 1. ✅ **已完成**: Bond/FSN族文档提取
-2. ⏳ **进行中**: 创建 `event_codes.py` 注册表
-3. ⏳ **下一步**: 补充样本中的其他5个Event Code
-   - `0x00D00000` (13632512)
-   - `0x00307000` (3175424)
-   - `0x01806000` (25192448)
-   - `0x01807000` (25196544)
+2. ✅ **已完成**: 创建 `event_codes.py` 注册表（25个event_code）
+3. ✅ **已完成**: 补充样本中的其他4个Event Code
+   - `0x00D00400` (13632512) → REMOTE_SUPPORT_ENABLE_REMINDER_NUDGE (INFO)
+   - `0x00307400` (3175424) → XMS_FEPORT_PORT_STATE_DOWN_IN_USE (MAJOR, 管理端口link down)
+   - `0x01806800` (25192448) → ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_SAME_TOR_SWITCHES_FOR_PORTS (MINOR)
+   - `0x01807800` (25196544) → ONV_ICC_NETWORK_PING_STATUS_UNREACHABLE (MAJOR)
 
 **数据来源**:
 - Dell PowerStore Events and Alerts Reference Guide (274页PDF)
@@ -207,10 +207,10 @@ def parse_alert(alert_data: dict) -> dict:
 |--------|----------------|---------|---------|----------|------|
 | BaseEnclosure-NodeB-bond0 | 25197056 | 0x01807A00 | ONV_BOND_STATE_FAILED | **MAJOR** | ✅ 已映射 |
 | BaseEnclosure-NodeA-bond0 | 25197056 | 0x01807A00 | ONV_BOND_STATE_FAILED | **MAJOR** | ✅ 已映射 |
-| HK-Cloud | 13632512 | 0x00D00000 | UNKNOWN | ? | ⚠️ 待补充 |
-| NodeB-MgmtPort | 3175424 | 0x00307000 | UNKNOWN | ? | ⚠️ 待补充 |
-| HK-Cloud-appliance-1 | 25192448 | 0x01806000 | UNKNOWN | ? | ⚠️ 待补充 |
-| Default Management Network | 25196544 | 0x01807000 | UNKNOWN | ? | ⚠️ 待补充 |
+| HK-Cloud | 13632512 | 0x00D00400 | REMOTE_SUPPORT_ENABLE_REMINDER_NUDGE | **INFO** | ✅ 已映射 |
+| NodeB-MgmtPort | 3175424 | 0x00307400 | XMS_FEPORT_PORT_STATE_DOWN_IN_USE | **MAJOR** | ✅ 已映射 |
+| HK-Cloud-appliance-1 | 25192448 | 0x01806800 | ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_SAME_TOR_SWITCHES_FOR_PORTS | **MINOR** | ✅ 已映射 |
+| Default Management Network | 25196544 | 0x01807800 | ONV_ICC_NETWORK_PING_STATUS_UNREACHABLE | **MAJOR** | ✅ 已映射 |
 
 ### 4.2 Bond告警的特殊说明（来自KB 000197305）
 
