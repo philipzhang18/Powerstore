@@ -101,7 +101,13 @@
    - 映射规则: `base_event_code` (整数) → 十六进制 → 查表
    - 示例: `25197056` = `0x01807A00` → 族 `0x01807A` → `0x01807A03` = **ONV_BOND_STATE_FAILED / MAJOR**
    - 已覆盖: Bond (0x01807A01-03) + FSN (0x01807B01-06)
-   - 待补充: 样本中另外4个未知Event Code
+   - ✅ 已补充: 另外4个未知Event Code（2026-12-19）
+     - `0x00D00400` → `0x00D00401` = REMOTE_SUPPORT_ENABLE_REMINDER_NUDGE (INFO)
+     - `0x00307400` → `0x00307404` = XMS_FEPORT_PORT_STATE_DOWN_IN_USE (**MAJOR**)
+       - ACTIVE 告警 = 管理端口 link down（同族另有 CLEARED 的 0x00307401 INFO）
+     - `0x01806800` → `0x01806802` = ONV_APPLIANCE_CABLING_MGMT_PORTS_REDUNDANCY_STATE_SAME_TOR_SWITCHES_FOR_PORTS (MINOR)
+     - `0x01807800` → `0x01807802` = ONV_ICC_NETWORK_PING_STATUS_UNREACHABLE (MAJOR)
+   - ⚠️ 族匹配局限: 仅有 base_event_code 时无法区分同族子事件，建议优先用完整 event_code 精确匹配
 
 ### 需要决策
 1. **Event Code映射** ✅ 已解决
