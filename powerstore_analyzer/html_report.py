@@ -20,7 +20,9 @@ class HTMLReportGenerator:
         alert_summary: Dict,
         state_analysis: Dict,
         collection_quality: Dict,
-        output_path: Path
+        output_path: Path,
+        inventory_data: Dict = None,
+        event_code_registry: Dict = None
     ) -> str:
         """
         生成HTML报告
@@ -30,6 +32,8 @@ class HTMLReportGenerator:
             state_analysis: 状态分析
             collection_quality: 采集质量
             output_path: 输出路径
+            inventory_data: 配置信息 (可选)
+            event_code_registry: 事件代码注册表 (可选)
 
         Returns:
             HTML文件路径
@@ -41,6 +45,8 @@ class HTMLReportGenerator:
             'state_analysis': state_analysis,
             'collection_quality': collection_quality,
             'charts': self._prepare_chart_data(alert_summary, state_analysis),
+            'inventory': inventory_data or {},
+            'event_codes': event_code_registry or {},
         }
 
         # 渲染HTML
@@ -276,6 +282,56 @@ class HTMLReportGenerator:
         nav.toc a:hover {
             color: var(--series-1);
             background: var(--ok-bg);
+        }
+
+        /* Language Switcher */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 4px;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .lang-switcher button {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-2);
+            background: transparent;
+            border: none;
+            border-radius: 999px;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-switcher button:hover {
+            color: var(--ink);
+        }
+
+        .lang-switcher button.active {
+            color: var(--ink);
+            background: var(--series-1);
+            color: white;
+        }
+
+        /* Multi-language support */
+        [data-lang="en"] .zh-only {
+            display: none !important;
+        }
+
+        [data-lang="zh"] .en-only {
+            display: none !important;
+        }
+
+        .bilingual {
+            display: inline;
         }
 
         /* T303: Section Titles with Colored Border */
@@ -752,87 +808,190 @@ class HTMLReportGenerator:
         }
     </style>
 </head>
-<body>
+<body data-lang="zh">
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">English</button>
+    </div>
+
     <div class="container">
         <!-- T302: Unity-style Header -->
         <header class="rep">
-            <h1>PowerStore Service Data Analysis Report</h1>
+            <h1>
+                <span class="zh-only">PowerStore 服务数据分析报告</span>
+                <span class="en-only">PowerStore Service Data Analysis Report</span>
+            </h1>
             <p class="sub">
-                Cluster <b>PowerStore</b> · Analysis Version <b>V2.0</b>
+                <span class="zh-only">集群 <b>{{cluster_name}}</b> · 分析版本 <b>V2.0</b></span>
+                <span class="en-only">Cluster <b>{{cluster_name}}</b> · Analysis Version <b>V2.0</b></span>
             </p>
             <div class="meta-row">
-                <span class="chip">Report Time <b>{{timestamp}}</b></span>
-                <span class="chip">Total Alerts <b>{{total_alerts}}</b></span>
-                <span class="chip">ACTIVE Alerts <b>{{active_count}}</b></span>
-                <span class="chip">Tool Version <b>V2.0 (P1)</b></span>
+                <span class="chip">
+                    <span class="zh-only">报告时间</span>
+                    <span class="en-only">Report Time</span>
+                    <b>{{timestamp}}</b>
+                </span>
+                <span class="chip">
+                    <span class="zh-only">总告警</span>
+                    <span class="en-only">Total Alerts</span>
+                    <b>{{total_alerts}}</b>
+                </span>
+                <span class="chip">
+                    <span class="zh-only">活跃告警</span>
+                    <span class="en-only">ACTIVE Alerts</span>
+                    <b>{{active_count}}</b>
+                </span>
+                <span class="chip">
+                    <span class="zh-only">工具版本</span>
+                    <span class="en-only">Tool Version</span>
+                    <b>V2.0</b>
+                </span>
+                <span class="chip">
+                    <span class="zh-only">集群节点</span>
+                    <span class="en-only">Nodes</span>
+                    <b>{{node_count}}</b>
+                </span>
+                <span class="chip">
+                    <span class="zh-only">软件版本</span>
+                    <span class="en-only">PSOS Version</span>
+                    <b>{{psos_version}}</b>
+                </span>
             </div>
         </header>
 
         <!-- T302: TOC Navigation -->
         <nav class="toc">
-            <a href="#summary">Summary</a>
-            <a href="#alerts">Alerts</a>
-            <a href="#charts">Charts</a>
-            <a href="#quality">Quality</a>
+            <a href="#summary">
+                <span class="zh-only">概览</span>
+                <span class="en-only">Summary</span>
+            </a>
+            <a href="#alerts">
+                <span class="zh-only">告警</span>
+                <span class="en-only">Alerts</span>
+            </a>
+            <a href="#charts">
+                <span class="zh-only">图表</span>
+                <span class="en-only">Charts</span>
+            </a>
+            <a href="#quality">
+                <span class="zh-only">质量</span>
+                <span class="en-only">Quality</span>
+            </a>
+            <a href="#config">
+                <span class="zh-only">配置</span>
+                <span class="en-only">Config</span>
+            </a>
+            <a href="#events">
+                <span class="zh-only">事件代码</span>
+                <span class="en-only">Event Codes</span>
+            </a>
         </nav>
 
         <!-- T304: KPI Tiles Section -->
         <section id="summary">
-            <h2>Executive Summary <span class="eng">Overview</span></h2>
+            <h2>
+                <span class="zh-only">执行摘要</span>
+                <span class="en-only">Executive Summary</span>
+                <span class="eng">
+                    <span class="zh-only">概览</span>
+                    <span class="en-only">Overview</span>
+                </span>
+            </h2>
             <p class="sec-note">
-                Key metrics and health indicators extracted from PowerStore service data
+                <span class="zh-only">从PowerStore服务数据中提取的关键指标和健康指示</span>
+                <span class="en-only">Key metrics and health indicators extracted from PowerStore service data</span>
             </p>
 
             <div class="kpis">
                 <div class="tile">
-                    <div class="label">Total Alerts</div>
-                    <div class="value">{{total_alerts}}<small>条</small></div>
-                    <div class="foot">历史+当前</div>
+                    <div class="label">
+                        <span class="zh-only">总告警数</span>
+                        <span class="en-only">Total Alerts</span>
+                    </div>
+                    <div class="value">{{total_alerts}}<small class="zh-only">条</small></div>
+                    <div class="foot">
+                        <span class="zh-only">历史+当前</span>
+                        <span class="en-only">Historical + Current</span>
+                    </div>
                 </div>
 
                 <div class="tile crit">
-                    <div class="label">ACTIVE Alerts</div>
+                    <div class="label">
+                        <span class="zh-only">活跃告警</span>
+                        <span class="en-only">ACTIVE Alerts</span>
+                    </div>
                     <div class="value">{{active_count}}</div>
-                    <div class="foot">需要关注</div>
+                    <div class="foot">
+                        <span class="zh-only">需要关注</span>
+                        <span class="en-only">Requires Attention</span>
+                    </div>
                 </div>
 
                 <div class="tile warn">
-                    <div class="label">Long-term ACTIVE</div>
-                    <div class="value">{{stale_count}}<small>条</small></div>
-                    <div class="foot">&gt;180 days</div>
+                    <div class="label">
+                        <span class="zh-only">长期活跃</span>
+                        <span class="en-only">Long-term ACTIVE</span>
+                    </div>
+                    <div class="value">{{stale_count}}<small class="zh-only">条</small></div>
+                    <div class="foot">&gt;180 <span class="zh-only">天</span><span class="en-only">days</span></div>
                 </div>
 
                 <div class="tile good">
-                    <div class="label">Collection Quality</div>
+                    <div class="label">
+                        <span class="zh-only">采集质量</span>
+                        <span class="en-only">Collection Quality</span>
+                    </div>
                     <div class="value">{{quality_percent}}<small>%</small></div>
-                    <div class="foot">数据完整性</div>
+                    <div class="foot">
+                        <span class="zh-only">数据完整性</span>
+                        <span class="en-only">Data Integrity</span>
+                    </div>
                 </div>
 
                 <div class="tile good">
-                    <div class="label">System Health</div>
-                    <div class="value">{{health_score}}<small>分</small></div>
+                    <div class="label">
+                        <span class="zh-only">系统健康</span>
+                        <span class="en-only">System Health</span>
+                    </div>
+                    <div class="value">{{health_score}}<small class="zh-only">分</small></div>
                     <div class="foot">{{health_level}}</div>
                 </div>
 
                 <div class="tile">
-                    <div class="label">Data Window</div>
+                    <div class="label">
+                        <span class="zh-only">数据窗口</span>
+                        <span class="en-only">Data Window</span>
+                    </div>
                     <div class="value">30<small>d</small></div>
-                    <div class="foot">Analysis Period</div>
+                    <div class="foot">
+                        <span class="zh-only">分析周期</span>
+                        <span class="en-only">Analysis Period</span>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- T306: Quality Meter Rows -->
         <section id="quality">
-            <h2>Collection Quality <span class="eng">Data Integrity</span></h2>
+            <h2>
+                <span class="zh-only">采集质量</span>
+                <span class="en-only">Collection Quality</span>
+                <span class="eng">
+                    <span class="zh-only">数据完整性</span>
+                    <span class="en-only">Data Integrity</span>
+                </span>
+            </h2>
             <p class="sec-note">
-                PowerStore service data collection quality metrics
+                <span class="zh-only">PowerStore服务数据采集质量指标</span>
+                <span class="en-only">PowerStore service data collection quality metrics</span>
             </p>
 
             <div class="meter-row">
                 <div class="meter-name">
-                    Collection Success Rate
-                    <small id="successRateDetail">0/0 successful</small>
+                    <span class="zh-only">采集成功率</span>
+                    <span class="en-only">Collection Success Rate</span>
+                    <small id="successRateDetail">0/0 <span class="zh-only">成功</span><span class="en-only">successful</span></small>
                 </div>
                 <div class="meter">
                     <div class="fill f-blue" id="qualityMeterFill"></div>
@@ -845,9 +1004,17 @@ class HTMLReportGenerator:
 
         <!-- Charts Section -->
         <section id="charts">
-            <h2>Alert Distribution <span class="eng">Analysis</span></h2>
+            <h2>
+                <span class="zh-only">告警分布</span>
+                <span class="en-only">Alert Distribution</span>
+                <span class="eng">
+                    <span class="zh-only">分析</span>
+                    <span class="en-only">Analysis</span>
+                </span>
+            </h2>
             <p class="sec-note">
-                Severity and state distribution of PowerStore alerts
+                <span class="zh-only">PowerStore告警的严重度和状态分布</span>
+                <span class="en-only">Severity and state distribution of PowerStore alerts</span>
             </p>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
@@ -890,31 +1057,167 @@ class HTMLReportGenerator:
 
         <!-- T307: Active Alerts with Filters -->
         <section id="alerts">
-            <h2>ACTIVE Alerts <span class="eng">Current Issues</span></h2>
+            <h2>
+                <span class="zh-only">活跃告警</span>
+                <span class="en-only">ACTIVE Alerts</span>
+                <span class="eng">
+                    <span class="zh-only">当前问题</span>
+                    <span class="en-only">Current Issues</span>
+                </span>
+            </h2>
             <p class="sec-note">
-                All active alerts requiring attention
+                <span class="zh-only">所有需要关注的活跃告警</span>
+                <span class="en-only">All active alerts requiring attention</span>
             </p>
 
             <div class="filters" role="group" aria-label="Filter by severity">
-                <button data-filter="all" aria-pressed="true">All (<span id="filterAllCount">0</span>)</button>
+                <button data-filter="all" aria-pressed="true">
+                    <span class="zh-only">全部</span>
+                    <span class="en-only">All</span>
+                    (<span id="filterAllCount">0</span>)
+                </button>
                 <button data-filter="crit">MAJOR (<span id="filterCritCount">0</span>)</button>
                 <button data-filter="warn">MINOR (<span id="filterWarnCount">0</span>)</button>
                 <button data-filter="pass">INFO (<span id="filterPassCount">0</span>)</button>
-                <button data-filter="stale">STALE (<span id="filterStaleCount">0</span>)</button>
+                <button data-filter="stale">
+                    <span class="zh-only">长期</span>
+                    <span class="en-only">STALE</span>
+                    (<span id="filterStaleCount">0</span>)
+                </button>
             </div>
 
             <table class="alert-table">
                 <thead>
                     <tr>
-                        <th>Severity</th>
-                        <th>Alert ID</th>
-                        <th>Resource</th>
-                        <th>Raised Time</th>
-                        <th>Duration</th>
-                        <th>Status</th>
+                        <th><span class="zh-only">严重度</span><span class="en-only">Severity</span></th>
+                        <th><span class="zh-only">告警ID</span><span class="en-only">Alert ID</span></th>
+                        <th><span class="zh-only">资源</span><span class="en-only">Resource</span></th>
+                        <th><span class="zh-only">触发时间</span><span class="en-only">Raised Time</span></th>
+                        <th><span class="zh-only">持续时间</span><span class="en-only">Duration</span></th>
+                        <th><span class="zh-only">状态</span><span class="en-only">Status</span></th>
                     </tr>
                 </thead>
                 <tbody id="activeAlertsTable">
+                    <!-- Filled by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- T313: Configuration Section -->
+        <section id="config">
+            <h2>
+                <span class="zh-only">系统配置</span>
+                <span class="en-only">System Configuration</span>
+                <span class="eng">
+                    <span class="zh-only">配置快照</span>
+                    <span class="en-only">Configuration Snapshot</span>
+                </span>
+            </h2>
+            <p class="sec-note">
+                <span class="zh-only">从inventory.json提取的系统配置信息</span>
+                <span class="en-only">System configuration information extracted from inventory.json</span>
+            </p>
+
+            <!-- Cluster Info -->
+            <div style="margin-bottom: 24px;">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--ink);">
+                    <span class="zh-only">集群信息</span>
+                    <span class="en-only">Cluster Information</span>
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">集群ID</span><span class="en-only">Cluster ID</span></div>
+                        <div class="value" style="font-size: 14px; word-break: break-all;" id="clusterId">{{cluster_id}}</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">集群名称</span><span class="en-only">Cluster Name</span></div>
+                        <div class="value" style="font-size: 14px;" id="clusterName">{{cluster_name}}</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">节点数</span><span class="en-only">Node Count</span></div>
+                        <div class="value" style="font-size: 14px;" id="nodeCount">{{node_count}}</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">软件版本</span><span class="en-only">Software Version</span></div>
+                        <div class="value" style="font-size: 14px;" id="softwareVersion">{{psos_version}}</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">加密状态</span><span class="en-only">Encryption</span></div>
+                        <div class="value" style="font-size: 14px;" id="encryptionStatus">{{encryption_enabled}}</div>
+                    </div>
+                    <div class="tile">
+                        <div class="label"><span class="zh-only">服务标签</span><span class="en-only">Service Tag</span></div>
+                        <div class="value" style="font-size: 14px;" id="serviceTag">{{service_tag}}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appliances & Nodes Tables -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--ink);">
+                        <span class="zh-only">设备列表</span>
+                        <span class="en-only">Appliances</span>
+                    </h3>
+                    <table class="alert-table" style="margin-top: 0;">
+                        <thead>
+                            <tr>
+                                <th><span class="zh-only">名称</span><span class="en-only">Name</span></th>
+                                <th><span class="zh-only">型号</span><span class="en-only">Model</span></th>
+                                <th><span class="zh-only">节点数</span><span class="en-only">Nodes</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="appliancesTable">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--ink);">
+                        <span class="zh-only">节点列表</span>
+                        <span class="en-only">Nodes</span>
+                    </h3>
+                    <table class="alert-table" style="margin-top: 0;">
+                        <thead>
+                            <tr>
+                                <th><span class="zh-only">名称</span><span class="en-only">Name</span></th>
+                                <th><span class="zh-only">插槽</span><span class="en-only">Slot</span></th>
+                                <th><span class="zh-only">类型</span><span class="en-only">Type</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="nodesTable">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Codes Section -->
+        <section id="events">
+            <h2>
+                <span class="zh-only">事件代码注册表</span>
+                <span class="en-only">Event Code Registry</span>
+                <span class="eng">
+                    <span class="zh-only">参考</span>
+                    <span class="en-only">Reference</span>
+                </span>
+            </h2>
+            <p class="sec-note">
+                <span class="zh-only">PowerStore事件代码及其详细说明（来自官方文档）</span>
+                <span class="en-only">PowerStore event codes and their detailed descriptions (from official documentation)</span>
+            </p>
+
+            <table class="alert-table">
+                <thead>
+                    <tr>
+                        <th><span class="zh-only">事件代码</span><span class="en-only">Event Code</span></th>
+                        <th><span class="zh-only">事件名称</span><span class="en-only">Event Name</span></th>
+                        <th><span class="zh-only">严重度</span><span class="en-only">Severity</span></th>
+                        <th><span class="zh-only">说明</span><span class="en-only">Description</span></th>
+                    </tr>
+                </thead>
+                <tbody id="eventCodesTable">
                     <!-- Filled by JavaScript -->
                 </tbody>
             </table>
@@ -924,12 +1227,17 @@ class HTMLReportGenerator:
         <footer class="rep">
             <p>
                 <b>PowerStore Log Analysis Tool V2.0</b> · P1 HTML Report<br>
-                Generated: {{timestamp}}<br>
-                Tool Version: V2.0.0 (Unity Style Implementation)
+                <span class="zh-only">生成时间</span>
+                <span class="en-only">Generated</span>: {{timestamp}}<br>
+                <span class="zh-only">工具版本</span>
+                <span class="en-only">Tool Version</span>: V2.0.0 (Unity Style + i18n)
             </p>
             <p style="margin-top: 8px; font-size: 11px;">
                 Powered by Claude & Dell PowerStore API ·
-                Data Sources: alert.json, inventory.json, metrics
+                <span class="zh-only">数据来源</span>
+                <span class="en-only">Data Sources</span>: alert.json, inventory.json, metrics ·
+                <span class="zh-only">事件代码</span>
+                <span class="en-only">Event Codes</span>: {{event_code_count}}
             </p>
         </footer>
     </div>
@@ -1114,7 +1422,10 @@ class HTMLReportGenerator:
 
             fill.style.width = percent + '%';
             val.textContent = percent;
-            detail.textContent = `${quality.successful_actions}/${total} successful`;
+
+            const lang = document.body.dataset.lang;
+            const successText = lang === 'zh' ? '成功' : 'successful';
+            detail.textContent = `${quality.successful_actions}/${total} ${successText}`;
 
             // Change color based on quality
             if (percent >= 90) {
@@ -1126,12 +1437,124 @@ class HTMLReportGenerator:
             }
         }
 
+        // Render configuration data
+        function renderConfiguration() {
+            const inventory = reportData.inventory || {};
+
+            // Render appliances
+            const appliancesTable = document.getElementById('appliancesTable');
+            if (appliancesTable && inventory.appliances) {
+                inventory.appliances.forEach(app => {
+                    const row = appliancesTable.insertRow();
+                    row.innerHTML = `
+                        <td>${app.name || 'N/A'}</td>
+                        <td>${app.model || 'N/A'}</td>
+                        <td>${app.node_count || 0}</td>
+                    `;
+                });
+            }
+
+            // Render nodes
+            const nodesTable = document.getElementById('nodesTable');
+            if (nodesTable && inventory.nodes) {
+                const lang = document.body.dataset.lang;
+                inventory.nodes.forEach(node => {
+                    const row = nodesTable.insertRow();
+                    const typeText = node.is_witness ?
+                        (lang === 'zh' ? '见证' : 'Witness') :
+                        (lang === 'zh' ? '常规' : 'Regular');
+                    row.innerHTML = `
+                        <td>${node.name || 'N/A'}</td>
+                        <td>${node.slot || 'N/A'}</td>
+                        <td>${typeText}</td>
+                    `;
+                });
+            }
+        }
+
+        // Render event codes
+        function renderEventCodes() {
+            const eventCodes = reportData.event_codes || {};
+            const eventCodesTable = document.getElementById('eventCodesTable');
+
+            if (eventCodesTable && Object.keys(eventCodes).length > 0) {
+                Object.entries(eventCodes).forEach(([code, info]) => {
+                    const row = eventCodesTable.insertRow();
+
+                    // Determine severity class
+                    const sevMap = {
+                        'Critical': 'p-crit',
+                        'Major': 'p-crit',
+                        'Minor': 'p-warn',
+                        'Warning': 'p-warn',
+                        'Info': 'p-pass',
+                        'Information': 'p-pass'
+                    };
+                    const sevClass = sevMap[info.severity] || 'p-pass';
+
+                    row.innerHTML = `
+                        <td><code style="font-size: 11px; color: var(--series-1);">${code}</code></td>
+                        <td>${info.name || 'N/A'}</td>
+                        <td><span class="pill ${sevClass}"><span class="dot"></span>${info.severity || 'N/A'}</span></td>
+                        <td style="font-size: 12px;">${info.description || 'N/A'}</td>
+                    `;
+                });
+            } else {
+                const row = eventCodesTable.insertRow();
+                const lang = document.body.dataset.lang;
+                const noDataText = lang === 'zh' ? '无事件代码数据' : 'No event code data available';
+                row.innerHTML = `<td colspan="4" style="text-align: center; color: var(--muted);">${noDataText}</td>`;
+            }
+        }
+
+        // Language switcher
+        function setupLanguageSwitcher() {
+            const buttons = document.querySelectorAll('.lang-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetLang = btn.dataset.lang;
+
+                    // Update body data-lang
+                    document.body.dataset.lang = targetLang;
+
+                    // Update button states
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Update quality detail text
+                    const quality = reportData.collection_quality;
+                    const total = quality.successful_actions + quality.failed_actions;
+                    const successText = targetLang === 'zh' ? '成功' : 'successful';
+                    document.getElementById('successRateDetail').textContent = `${quality.successful_actions}/${total} ${successText}`;
+
+                    // Save preference
+                    localStorage.setItem('powerstore-report-lang', targetLang);
+                });
+            });
+
+            // Load saved preference
+            try {
+                const savedLang = localStorage.getItem('powerstore-report-lang');
+                if (savedLang && (savedLang === 'zh' || savedLang === 'en')) {
+                    document.body.dataset.lang = savedLang;
+                    buttons.forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.lang === savedLang);
+                    });
+                }
+            } catch (e) {
+                // localStorage not available
+            }
+        }
+
         // Initialize on page load
         window.addEventListener('DOMContentLoaded', () => {
             renderCharts();
             renderActiveAlerts();
             renderQuality();
             setupFilters();
+            renderConfiguration();
+            renderEventCodes();
+            setupLanguageSwitcher();
         });
     </script>
 </body>
@@ -1149,6 +1572,10 @@ class HTMLReportGenerator:
             data['collection_quality']
         )
 
+        # Extract inventory data
+        inventory = data.get('inventory', {})
+        cluster = inventory.get('cluster', {})
+
         # 替换简单变量
         replacements = {
             '{{timestamp}}': data['timestamp'],
@@ -1158,6 +1585,13 @@ class HTMLReportGenerator:
             '{{quality_percent}}': str(self._calc_quality_percent(data['collection_quality'])),
             '{{health_score}}': str(health['score']),
             '{{health_level}}': health['level'],
+            '{{cluster_name}}': cluster.get('name', 'PowerStore'),
+            '{{cluster_id}}': cluster.get('id', 'N/A'),
+            '{{node_count}}': str(cluster.get('node_count', 0)),
+            '{{psos_version}}': inventory.get('software', {}).get('release_version', 'N/A'),
+            '{{encryption_enabled}}': '启用' if cluster.get('is_encryption_enabled') else '未启用',
+            '{{service_tag}}': cluster.get('service_tag', 'N/A'),
+            '{{event_code_count}}': str(len(data.get('event_codes', {}))),
         }
 
         for key, value in replacements.items():

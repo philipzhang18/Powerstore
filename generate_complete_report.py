@@ -13,7 +13,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from powerstore_analyzer.parsers.alerts import AlertParser
 from powerstore_analyzer.parsers.alert_state import AlertStateAnalyzer
 from powerstore_analyzer.parsers.collection_quality import CollectionQualityAnalyzer
+from powerstore_analyzer.parsers.inventory import InventoryParser
 from powerstore_analyzer.html_report import HTMLReportGenerator
+from powerstore_analyzer.event_codes import EVENT_CODE_REGISTRY
 
 
 def generate_full_report(
@@ -30,7 +32,7 @@ def generate_full_report(
         output_dir: 输出目录
     """
     print("=" * 60)
-    print("PowerStore Complete Report Generator")
+    print("PowerStore Complete Report Generator V2.0")
     print("=" * 60)
     print()
 
@@ -39,13 +41,13 @@ def generate_full_report(
     inventory_path = base_path / "inventory.json"
 
     # 1. 解析告警
-    print("[1/4] 解析告警...")
+    print("[1/5] 解析告警...")
     parser = AlertParser()
     alert_summary = parser.parse_file(mgmt_alert_path)
     print(f"  ✓ 解析 {alert_summary['total']} 条告警")
 
     # 2. 分析状态
-    print("[2/4] 分析告警状态...")
+    print("[2/5] 分析告警状态...")
     analyzer = AlertStateAnalyzer(collection_time)
     active_alerts = [a for a in alert_summary['all_alerts'] if a['alert_state'] == 'ACTIVE']
     state_analysis = analyzer.analyze_alerts(active_alerts)
@@ -53,7 +55,7 @@ def generate_full_report(
     print(f"  ✓ 近期ACTIVE: {len(state_analysis['active_details'])} 条")
 
     # 3. 分析采集质量
-    print("[3/4] 分析采集质量...")
+    print("[3/5] 分析采集质量...")
     quality_analyzer = CollectionQualityAnalyzer()
     collection_quality = quality_analyzer.analyze_collection(inventory_path)
     success_rate = collection_quality['successful_actions'] / (
@@ -61,15 +63,25 @@ def generate_full_report(
     ) * 100 if (collection_quality['successful_actions'] + collection_quality['failed_actions']) > 0 else 0
     print(f"  ✓ 成功率: {success_rate:.1f}% ({collection_quality['successful_actions']}/{collection_quality['successful_actions'] + collection_quality['failed_actions']})")
 
-    # 4. 生成HTML报告
-    print("[4/4] 生成HTML报告...")
+    # 4. 解析配置信息
+    print("[4/5] 解析系统配置...")
+    inventory_parser = InventoryParser()
+    inventory_data = inventory_parser.parse_file(inventory_path)
+    print(f"  ✓ 集群: {inventory_data['cluster']['name']}")
+    print(f"  ✓ 节点数: {inventory_data['cluster']['node_count']}")
+    print(f"  ✓ 软件版本: {inventory_data['software']['release_version']}")
+
+    # 5. 生成HTML报告
+    print("[5/5] 生成HTML报告...")
     html_generator = HTMLReportGenerator()
     html_path = output_dir / "powerstore_analysis_report_v2_html.html"
     html_generator.generate_html_report(
         alert_summary,
         state_analysis,
         collection_quality,
-        html_path
+        html_path,
+        inventory_data=inventory_data,
+        event_code_registry=EVENT_CODE_REGISTRY
     )
     print(f"  ✓ HTML报告: {html_path}")
 
