@@ -95,6 +95,14 @@
 
 ## 🚫 阻塞项
 
+### 已解决 ✅
+1. **Event Code映射** ✅ 已解决 (2026-12-19)
+   - 解决方案: Dell官方文档已提取到 `docs/REFERENCE_BOND_ALERTS_EXTRACT.md`
+   - 映射规则: `base_event_code` (整数) → 十六进制 → 查表
+   - 示例: `25197056` = `0x01807A00` → 族 `0x01807A` → `0x01807A03` = **ONV_BOND_STATE_FAILED / MAJOR**
+   - 已覆盖: Bond (0x01807A01-03) + FSN (0x01807B01-06)
+   - 待补充: 样本中另外4个未知Event Code
+
 ### 需要决策
 1. **Event Code映射** ✅ 已解决
    - 结论: `25197056` = `0x01807A00` → `0x01807A03` = `ONV_BOND_STATE_FAILED`
