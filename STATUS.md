@@ -96,10 +96,12 @@
 ## 🚫 阻塞项
 
 ### 需要决策
-1. **Event Code映射** 🔴
-   - 问题: `base_event_code: 25197056` 需要映射到severity和描述
-   - 影响: T009 parser只能使用 acknowledged_severity (不完整)
-   - 方案: 是否有Dell KB/手册？或先标注"待核验"？
+1. **Event Code映射** ✅ 已解决
+   - 结论: `25197056` = `0x01807A00` → `0x01807A03` = `ONV_BOND_STATE_FAILED`
+     - Severity: **Major** | 描述: "All of the bond ports are down."
+   - 来源: Dell PowerStore Events and Alerts Reference Guide (Rev A08, Feb 2025) + KB 000197305
+   - 详见: [docs/EVENT_CODE_MAPPING.md](docs/EVENT_CODE_MAPPING.md)
+   - 方法学: `base_event_code = event_code & 0xFFFFFF00`（低字节清零，16样本验证通过）
    
 2. **样本多样性** 🟡
    - 当前: 1个健康样本（6条ACTIVE都是历史遗留）
@@ -142,6 +144,8 @@ D:\AI\PowerStore_log_analysis/
 │   ├── TODO.md                # ✅ 实施清单
 │   ├── ITERATION_0_SUMMARY.md # ✅ 迭代0总结
 │   ├── P0_BASELINE_FINDINGS.md # ✅ 基线发现
+│   ├── EVENT_CODE_MAPPING.md   # ✅ Event Code映射（官方来源+方法学）
+│   ├── REFERENCE_BOND_ALERTS_EXTRACT.md # ✅ Bond/FSN告警报错内容摘录（含链接来源）
 │   └── sample_probe_*.{md,json} # ✅ 探测报告
 ├── 📁 tests/ (未创建)
 ├── 📁 rules/ (未创建)
@@ -159,7 +163,7 @@ D:\AI\PowerStore_log_analysis/
 3. ✅ **实事求是** - 不回避V1问题，明确修正路径
 
 ### 需要改进
-1. ⚠️ Event Code映射问题应该在探测阶段发现并沟通
+1. ✅ Event Code映射已解决（官方参考指南 Rev A08 + KB 000197305），方法学记录在 [docs/EVENT_CODE_MAPPING.md](docs/EVENT_CODE_MAPPING.md)
 2. ⚠️ 时间范围提取失败，说明探测工具还需要增强
 
 ---
@@ -167,11 +171,11 @@ D:\AI\PowerStore_log_analysis/
 ## 📞 联系与沟通
 
 **待用户确认**:
-1. Event Code映射方案？
+1. Event Code映射已确认，是否采纳并集成到 T009 parser？
 2. 是否有更多样本可用于测试？
 3. 批准启动P0.2开发？
 
 ---
 
-**生成时间**: 2026-12-19 03:17 UTC  
+**更新时间**: 2026-12-19 03:39 UTC  
 **工具版本**: V2.0.0-dev (P0 Iteration 0)
