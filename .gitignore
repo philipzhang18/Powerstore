@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+ENV/
+
+# 测试与样本
+samples/
+samples.local.json
+fixtures/**/real_*.json
+*_baseline_v1/
+tmp/
+*.tgz
+*.tar
+*.tar.gz
+*.tar.xz
+
+# 分析输出
+output/
+reports/
+extracted/
+*.log
+!tests/fixtures/**/*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
